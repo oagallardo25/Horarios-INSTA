@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Honorarios INSTA">
+<meta name="theme-color" content="#0F6E56">
+<title>Honorarios INSTA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1D9E75;
+  --green-dark: #0F6E56;
+  --green-light: #E1F5EE;
+  --green-text: #085041;
+  --amber: #EF9F27;
+  --amber-light: #FAEEDA;
+  --amber-text: #854F0B;
+  --blue: #378ADD;
+  --blue-light: #E6F1FB;
+  --blue-text: #185FA5;
+  --coral: #D85A30;
+  --coral-light: #FAECE7;
+  --coral-text: #993C1D;
+  --gray: #888780;
+  --gray-light: #F1EFE8;
+  --gray-text: #5F5E5A;
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1a18;
+  --text-muted: #6B6A66;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+.topbar {
+  background: var(--green-dark);
+  color: white;
+  padding: 52px 20px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+.topbar p { font-size: 12px; opacity: 0.75; margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+.content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.form-group select,
+.form-group input[type="number"],
+.form-group input[type="date"] {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.form-group select:focus,
+.form-group input:focus { border-color: var(--green); }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.toggle-row span { font-size: 14px; font-weight: 500; }
+.toggle {
+  position: relative;
+  width: 44px; height: 24px;
+  flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.knob {
+  position: absolute; inset: 0;
+  background: #D3D1C7;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.knob::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 3px; left: 3px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle input:checked + .knob { background: var(--green); }
+.toggle input:checked + .knob::before { transform: translateX(20px); }
+
+.examenes-panel {
+  margin-top: 14px;
+  display: none;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.examenes-panel.open { display: grid; }
+
+.feriados-list { display: flex; flex-direction: column; gap: 8px; }
+.feriado-item { display: flex; align-items: center; gap: 8px; }
+.feriado-item input { flex: 1; }
+.remove-btn {
+  background: var(--coral-light);
+  color: var(--coral-text);
+  border: none;
+  border-radius: 8px;
+  width: 32px; height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.add-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  background: var(--gray-light);
+  color: var(--gray-text);
+  border: 1.5px dashed #D3D1C7;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.calc-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--green-dark);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  transition: transform 0.1s, background 0.15s;
+  box-shadow: 0 4px 16px rgba(15,110,86,0.3);
+}
+.calc-btn:active { transform: scale(0.98); background: var(--green); }
+
+.result-section { display: none; flex-direction: column; gap: 12px; }
+.result-section.visible { display: flex; }
+
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.metric-label { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+.metric-value { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+.total-card {
+  background: var(--green-dark);
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(15,110,86,0.35);
+}
+.total-card .label { font-size: 12px; opacity: 0.75; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+.total-card .amount { font-size: 42px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+.total-card .period { font-size: 13px; opacity: 0.65; margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+.semanas-list { display: flex; flex-direction: column; gap: 8px; }
+.semana-item {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.semana-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.semana-num { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.semana-horas { font-size: 15px; font-weight: 600; color: var(--green-dark); font-family: 'DM Mono', monospace; }
+.semana-dias { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.semana-subtotal { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--green); margin-top: 4px; font-weight: 500; }
+.badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 600; margin-left: 4px; }
+.badge-feriado { background: var(--coral-light); color: var(--coral-text); }
+.badge-examen { background: var(--blue-light); color: var(--blue-text); }
+
+.resumen-rows { display: flex; flex-direction: column; }
+.resumen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.resumen-row:last-child { border-bottom: none; }
+.resumen-row .concepto { font-size: 14px; color: var(--text-muted); }
+.resumen-row .detalle { font-size: 11px; color: #B4B2A9; font-family: 'DM Mono', monospace; margin-top: 1px; }
+.resumen-row .monto { font-size: 15px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+
+.no-clases { font-size: 12px; color: var(--text-muted); font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Liquidación Honorarios</h1>
+  <p>INSTA · Oswaldo Gallardo · $7,00/h</p>
+</div>
+
+<div class="content">
+
+  <div class="card">
+    <div class="card-label">Datos del mes</div>
+    <div class="form-row" style="margin-bottom:10px;">
+      <div class="form-group">
+        <label>Mes</label>
+        <select id="mes">
+          <option value="1">Enero</option><option value="2">Febrero</option>
+          <option value="3">Marzo</option><option value="4" selected>Abril</option>
+          <option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option>
+          <option value="9">Septiembre</option><option value="10">Octubre</option>
+          <option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Año</label>
+        <input type="number" id="anio" value="2026" min="2024" max="2035">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Día inicio clases</label>
+        <input type="number" id="diaInicio" value="1" min="1" max="31">
+      </div>
+      <div class="form-group">
+        <label>Horas extra</label>
+        <input type="number" id="horasExtra" value="0" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Feriados adicionales</div>
+    <div class="feriados-list" id="feriadosList"></div>
+    <button class="add-btn" onclick="addFeriado()">+ Agregar feriado por decreto</button>
+  </div>
+
+  <div class="card">
+    <div class="toggle-row">
+      <label class="toggle">
+        <input type="checkbox" id="hayExamenes" onchange="toggleExamenes()">
+        <span class="knob"></span>
+      </label>
+      <span>Semana de exámenes</span>
+    </div>
+    <div class="examenes-panel" id="exPanel">
+      <div class="form-group">
+        <label>Día inicio</label>
+        <input type="number" id="exIni" min="1" max="31" placeholder="Día">
+      </div>
+      <div class="form-group">
+        <label>Día fin</label>
+        <input type="number" id="exFin" min="1" max="31" placeholder="Día">
+      </div>
+      <div class="form-group">
+        <label>Horas examen</label>
+        <input type="number" id="horasExamen" min="0" placeholder="Total">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calcular()">Calcular liquidación →</button>
+
+  <div class="result-section" id="resultSection">
+
+    <div class="total-card" id="totalCard">
+      <div class="label">Total a facturar</div>
+      <div class="amount" id="totalAmount">$0.00</div>
+      <div class="period" id="totalPeriod"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Resumen</div>
+      <div class="metrics-grid" id="metricsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Desglose por semana</div>
+      <div class="semanas-list" id="semanasList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Detalle de facturación</div>
+      <div class="resumen-rows" id="resumenRows"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const FERIADOS_FIJOS = {
+  '1-1':'Año Nuevo','5-1':'Día del Trabajo','5-24':'Batalla de Pichincha',
+  '8-10':'Primer Grito de Independencia','10-9':'Independencia de Guayaquil',
+  '11-2':'Día de Difuntos','11-3':'Independencia de Cuenca','12-25':'Navidad'
+};
+const CARNAVAL = {
+  2025:[{m:3,d:3},{m:3,d:4}],2026:[{m:2,d:16},{m:2,d:17}],
+  2027:[{m:3,d:1},{m:3,d:2}],2028:[{m:2,d:14},{m:2,d:15}]
+};
+const VIERNES_SANTO = {
+  2025:{m:4,d:18},2026:{m:4,d:3},2027:{m:3,d:26},2028:{m:4,d:14}
+};
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const HORAS_DIA = {0:2,1:2,2:2,3:2,5:2};
+let feriadosExtra = [];
+
+function addFeriado() {
+  const id = Date.now();
+  feriadosExtra.push({id, val:''});
+  renderFeriados();
+}
+function removeFeriado(id) {
+  feriadosExtra = feriadosExtra.filter(f => f.id !== id);
+  renderFeriados();
+}
+function updateFeriado(id, val) {
+  const f = feriadosExtra.find(x => x.id === id);
+  if(f) f.val = val;
+}
+function renderFeriados() {
+  document.getElementById('feriadosList').innerHTML = feriadosExtra.map(f => `
+    <div class="feriado-item">
+      <input type="date" value="${f.val}" onchange="updateFeriado(${f.id},this.value)">
+      <button class="remove-btn" onclick="removeFeriado(${f.id})">×</button>
+    </div>`).join('');
+}
+function toggleExamenes() {
+  const on = document.getElementById('hayExamenes').checked;
+  document.getElementById('exPanel').classList.toggle('open', on);
+}
+
+function getFeriados(mes, anio) {
+  const f = {};
+  Object.entries(FERIADOS_FIJOS).forEach(([k,v]) => {
+    const [m,d] = k.split('-').map(Number);
+    if(m===mes) f[d]=v;
+  });
+  (CARNAVAL[anio]||[]).forEach(c => { if(c.m===mes) f[c.d]='Carnaval'; });
+  const vs = VIERNES_SANTO[anio];
+  if(vs && vs.m===mes) f[vs.d]='Viernes Santo';
+  feriadosExtra.forEach(fe => {
+    if(!fe.val) return;
+    const dt = new Date(fe.val+'T12:00:00');
+    if(dt.getMonth()+1===mes && dt.getFullYear()===anio) f[dt.getDate()]='Decreto';
+  });
+  return f;
+}
+
+function calcular() {
+  const mes = parseInt(document.getElementById('mes').value);
+  const anio = parseInt(document.getElementById('anio').value);
+  const diaInicio = parseInt(document.getElementById('diaInicio').value)||1;
+  const horasExtra = parseInt(document.getElementById('horasExtra').value)||0;
+  const hayEx = document.getElementById('hayExamenes').checked;
+  const exIni = hayEx ? parseInt(document.getElementById('exIni').value)||0 : 0;
+  const exFin = hayEx ? parseInt(document.getElementById('exFin').value)||0 : 0;
+  const horasExamen = hayEx ? parseInt(document.getElementById('horasExamen').value)||0 : 0;
+
+  const feriados = getFeriados(mes, anio);
+  const diasEnMes = new Date(anio, mes, 0).getDate();
+  const semanas = [];
+  let d = 1, semN = 1;
+
+  while(d <= diasEnMes) {
+    const dow0 = new Date(anio, mes-1, d).getDay();
+    const lunesSem = dow0===0 ? d : d - dow0 + 1;
+    const finSem = Math.min(lunesSem+6, diasEnMes);
+    const iniReal = Math.max(lunesSem, d);
+    const diasClase=[], ferSem=[];
+
+    for(let x=iniReal; x<=finSem; x++) {
+      if(x < diaInicio) continue;
+      const dow = new Date(anio, mes-1, x).getDay();
+      if(HORAS_DIA[dow]!==undefined) {
+        if(feriados[x]) ferSem.push({d:x, nombre:feriados[x]});
+        else diasClase.push({d:x, dow, horas:HORAS_DIA[dow], enExamen: hayEx && x>=exIni && x<=exFin});
+      }
+    }
+    const horasNorm = diasClase.filter(x=>!x.enExamen).reduce((s,x)=>s+x.horas,0);
+    const tieneExamen = diasClase.some(x=>x.enExamen);
+    semanas.push({num:semN, ini:iniReal, fin:finSem, diasClase, ferSem, horasNorm, tieneExamen});
+    semN++; d=finSem+1;
+  }
+
+  const totalClase = semanas.reduce((s,w)=>s+w.horasNorm,0);
+  const total = (totalClase + horasExamen + horasExtra)*7 + 400;
+
+  document.getElementById('totalAmount').textContent = '$'+total.toFixed(2);
+  document.getElementById('totalPeriod').textContent = MESES[mes]+' '+anio;
+
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="metric"><div class="metric-label">Horas de clase</div><div class="metric-value">${totalClase}</div><div class="metric-sub">× $7,00 = $${(totalClase*7).toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Horas de examen</div><div class="metric-value">${horasExamen}</div><div class="metric-sub">× $7,00 = $${(horasExamen*7).toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Horas extra</div><div class="metric-value">${horasExtra}</div><div class="metric-sub">× $7,00 = $${(horasExtra*7).toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Vinculación</div><div class="metric-value">$400</div><div class="metric-sub">Pago fijo mensual</div></div>
+  `;
+
+  document.getElementById('semanasList').innerHTML = semanas.map(w => {
+    const nombresD = w.diasClase.filter(x=>!x.enExamen).map(x=>`${DIAS[x.dow]} ${x.d}`).join(', ');
+    const ferBadges = w.ferSem.map(f=>`<span class="badge badge-feriado">${DIAS[new Date(anio,mes-1,f.d).getDay()]} ${f.d} — ${f.nombre}</span>`).join('');
+    const exBadge = w.tieneExamen ? '<span class="badge badge-examen">semana exámenes</span>' : '';
+    return `<div class="semana-item">
+      <div class="semana-header">
+        <span class="semana-num">Semana ${w.num} · ${w.ini===w.fin?w.ini:w.ini+'–'+w.fin} ${MESES[mes].substring(0,3)}</span>
+        <span class="semana-horas">${w.horasNorm}h</span>
+      </div>
+      <div class="semana-dias">${nombresD||'<span class="no-clases">Sin clases</span>'}${ferBadges}${exBadge}</div>
+      <div class="semana-subtotal">$${(w.horasNorm*7).toFixed(2)}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('resumenRows').innerHTML = `
+    <div class="resumen-row"><div><div class="concepto">Horas de clase</div><div class="detalle">${totalClase}h × $7,00</div></div><div class="monto">$${(totalClase*7).toFixed(2)}</div></div>
+    <div class="resumen-row"><div><div class="concepto">Horas de examen</div><div class="detalle">${horasExamen}h × $7,00</div></div><div class="monto">$${(horasExamen*7).toFixed(2)}</div></div>
+    <div class="resumen-row"><div><div class="concepto">Horas extra</div><div class="detalle">${horasExtra}h × $7,00</div></div><div class="monto">$${(horasExtra*7).toFixed(2)}</div></div>
+    <div class="resumen-row"><div><div class="concepto">Gestión / Vinculación</div><div class="detalle">Pago fijo mensual</div></div><div class="monto">$400,00</div></div>
+    <div class="resumen-row" style="border-top:2px solid var(--border);padding-top:12px;"><div><div class="concepto" style="font-weight:600;color:var(--text);font-size:15px;">Total a facturar</div></div><div class="monto" style="font-size:17px;color:var(--green-dark);">$${total.toFixed(2)}</div></div>
+  `;
+
+  const rs = document.getElementById('resultSection');
+  rs.classList.add('visible');
+  setTimeout(()=>document.getElementById('totalCard').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+</script>
+</body>
+</html>
